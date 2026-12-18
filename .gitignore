@@ -1,0 +1,6 @@
+data/raw/
+data/*.zip
+paper/
+__pycache__/
+.venv/
+.DS_Store
