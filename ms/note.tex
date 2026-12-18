@@ -124,10 +124,6 @@ So the first part of the paper's finding, that the position of the first-informe
 
 One smaller point. Eigenvector centrality in the replication data is scaled to unit Euclidean length, so the average leader score shrinks with village size (correlation \corEvSize{} with one over the square root of the network's size; \corEvNumhh{} using the number of households). The paper's linear control for the number of households absorbs much but not all of this, which may put raw eigenvector centrality at a disadvantage; the relative version removes the scale.
 
-\section{Is this new?}
-
-I found no published comment or replication that makes this point. \citet{omodei2016untangling} build a multilayer ``diffusion versatility'' on the same 43 villages, set $T$ to the number of trimesters each village was exposed, and use the paper's five controls without an exposure control. \citet{akbarpour2025seeds} simulate the paper's diffusion model on its village networks and find that seeding a few extra random households matches seeding by diffusion centrality; they do not reanalyze the cross-village regressions. \citet{bramoulle2024diffusion} give the measure theoretical foundations and correct a minor inconsistency in the model's description. The authors' later field experiment in 213 other Karnataka villages \citep{banerjee2019gossips} received 8.1 calls on average with random seeds, 6.9 with village elders and 11.7 with seeds nominated by villagers, which fits the result here that formal position is not what matters. These searches covered the obvious venues and terms but were not exhaustive.
-
 \section*{Reproducing this}
 
 The authors' replication package \citep{banerjee2013data} is CC0. \texttt{make analysis} downloads it, checks its SHA-256, and regenerates every table, figure and number in this note; \texttt{make manuscript} compiles it.

@@ -49,11 +49,3 @@ the Dataverse file's listed size, and checks its SHA-256. Stanford's server
 refuses GitHub's runners, so CI downloads an unmodified copy attached to this
 repository's `data-v4.0` release. The raw files are not committed (the archive
 unpacks to 1.9 GB).
-
-## Sources for the literature section
-
-Checked against the text: Omodei and Arenas (horizon and controls, their
-Table I) and the 2019 *REStud* seeding experiment (8.1, 6.9 and 11.7 calls).
-Checked against an abstract or slides only: Bramoullé and Genicot (RePEc
-abstract) and Akbarpour, Malladi and Saberi (seminar slides; the AER text was
-not accessible).
