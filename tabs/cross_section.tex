@@ -1,0 +1,33 @@
+
+\begin{tabular}{lrrrrrr}
+\toprule
+ & Centrality (SE) & $p$ & Exposure (SE) & $R^2$ & Adj. $R^2$ & LOO RMSE\\
+\midrule
+\addlinespace[0.3em]
+\multicolumn{7}{l}{\textit{Paper's specification (Table 3)}}\\
+\hspace{1em}Controls only &  &  &  & 0.267 & 0.168 & 8.42\\
+\hspace{1em}Communication centrality & 0.766 (0.335) & 0.028 &  & 0.406 & 0.307 & 8.12\\
+\hspace{1em}Diffusion centrality & 0.022 (0.007) & 0.003 &  & 0.442 & 0.349 & 7.73\\
+\hspace{1em}Eigenvector centrality & 1.721 (0.954) & 0.080 &  & 0.324 & 0.212 & 8.46\\
+\hspace{1em}Betweenness centrality & 3.824 (1.086) & 0.001 &  & 0.382 & 0.279 & 7.73\\
+\hspace{1em}Degree & $-$0.001 (0.002) & 0.656 &  & 0.269 & 0.147 & 8.50\\
+\addlinespace[0.3em]
+\multicolumn{7}{l}{\textit{With trimesters of exposure}}\\
+\hspace{1em}Exposure only &  &  & 0.019 (0.007) & 0.410 & 0.311 & 7.94\\
+\hspace{1em}Communication & 0.393 (0.674) & 0.563 & 0.011 (0.013) & 0.421 & 0.306 & 8.41\\
+\hspace{1em}Diffusion & 0.023 (0.016) & 0.152 & $-$0.001 (0.015) & 0.442 & 0.330 & 8.05\\
+\hspace{1em}Eigenvector & 1.583 (0.730) & 0.037 & 0.018 (0.006) & 0.458 & 0.350 & 7.82\\
+\hspace{1em}Betweenness & 2.906 (1.150) & 0.016 & 0.015 (0.007) & 0.472 & 0.366 & 7.53\\
+\addlinespace[0.3em]
+\multicolumn{7}{l}{\textit{Common horizon, T = 6}}\\
+\hspace{1em}Communication & $-$0.301 (0.824) & 0.717 &  & 0.271 & 0.149 & 8.67\\
+\hspace{1em}Diffusion & 0.017 (0.019) & 0.399 &  & 0.279 & 0.159 & 8.64\\
+\hspace{1em}Communication + exposure & $-$0.302 (0.702) & 0.669 & 0.019 (0.007) & 0.414 & 0.296 & 8.16\\
+\hspace{1em}Diffusion + exposure & 0.021 (0.017) & 0.220 & 0.019 (0.007) & 0.429 & 0.315 & 8.03\\
+\addlinespace[0.3em]
+\multicolumn{7}{l}{\textit{Relative to the village mean, with exposure}}\\
+\hspace{1em}Diffusion, own T & 0.132 (0.052) & 0.016 & 0.017 (0.006) & 0.471 & 0.365 & 7.70\\
+\hspace{1em}Diffusion, T = 6 & 0.128 (0.053) & 0.022 & 0.018 (0.006) & 0.466 & 0.359 & 7.73\\
+\hspace{1em}Eigenvector & 0.101 (0.041) & 0.019 & 0.017 (0.006) & 0.464 & 0.357 & 7.75\\
+\bottomrule
+\end{tabular}

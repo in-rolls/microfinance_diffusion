@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+
+\RequirePackage{fontspec}
+\usepackage{xcolor}
+\definecolor{fgcolor}{HTML}{333333}
+\color{fgcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,mathtools}
+\usepackage{unicode-math}
+\setmainfont{texgyrepagella-regular.otf}[
+  BoldFont       = texgyrepagella-bold.otf,
+  ItalicFont     = texgyrepagella-italic.otf,
+  BoldItalicFont = texgyrepagella-bolditalic.otf,
+]
+\setsansfont{texgyreheros-regular.otf}[
+  BoldFont   = texgyreheros-bold.otf,
+  ItalicFont = texgyreheros-italic.otf,
+  Scale      = MatchLowercase,
+]
+\setmonofont{texgyrecursor-regular.otf}[
+  BoldFont = texgyrecursor-bold.otf,
+  Scale    = MatchLowercase,
+]
+\setmathfont{texgyrepagella-math.otf}
+\usepackage{booktabs}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+\usepackage[authoryear,round]{natbib}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+% Every computed number comes from here; scripts/04_tables.R writes it.
+\input{../tabs/macros}
+
+\title{Months, Not Centrality: Exposure Time in\\``The Diffusion of Microfinance''}
+\author{Gaurav Sood}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\citet{banerjee2013diffusion} report that two new network measures, communication and diffusion centrality, predict microfinance take-up in Indian villages better than standard centrality measures. Both new measures are computed over each village's own months of exposure to the lender, and that horizon accounts for \rTwoLogComm{} and \rTwoLogDiff{} percent of their variance. The standard measures contain no time. Compared at equal elapsed time, using the authors' own panel, neither new measure predicts take-up. In the cross-section, standard measures given the same information about time predict about as well. What remains is a modest and fragile association between take-up and how central the leaders are relative to the rest of their village.
+\end{abstract}
+
+\section{The construction}
+
+The outcome is the share of non-leader households in each of \nVillages{} Karnataka villages that joined Bharatha Swamukti Samsthe (BSS), averaging \meanTakeup{} percent. BSS began by informing village ``leaders,'' households such as teachers, shopkeepers and self-help group heads, so the leaders are the points at which information enters. The paper regresses take-up on the leaders' average centrality and five controls: number of households, savings, self-help group participation, caste composition and the fraction of households that are leaders.
+
+Diffusion centrality sums the expected number of times each household's message reaches others over $T$ rounds of transmission, with passing probability $q$ equal to the inverse of the network's largest eigenvalue. Communication centrality is the share of the other households that would end up participating if a given household were the only one informed, simulated from the paper's estimated diffusion model over the same $T$ rounds. The paper sets $T$ to ``the number of trimesters during which the village was exposed to BSS.'' Exposure ran from \monthsMin{} to \monthsMax{} months, so $T$, which the authors' code computes as $\lceil \text{months}/4 \rceil + 1$, runs from \tMin{} to \tMax{}. Degree, eigenvector, betweenness, closeness, decay and Katz--Bonacich centrality contain no time. The paper's comparison therefore pits two measures that know how long each village has had the lender against six that do not. Leaders' communication centrality correlates \corCommMonths{} with months since entry (Figure~\ref{fig:exposure}); diffusion centrality correlates \corDiffT{} with $T$.
+
+Time matters for take-up because a village that has had the lender for three years has had more chances to join than one that has had it for three months. Take-up rises \exposurePts{} points per trimester of exposure (SE \exposurePtsSe{}), conditional on the paper's controls. This is accumulation after entry, not early selection: take-up after the first trimester, \meanFirstPeriod{} percent on average, is unrelated to how long a village was eventually observed (correlation \corFirstPeriodT{}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{../figs/exposure.pdf}
+\caption{Leaders' communication centrality, from the authors' replication file, against months since BSS entered the village. Each point is a village ($N=\nVillages$); the line is a least-squares fit.}
+\label{fig:exposure}
+\end{figure}
+
+\section{Take-up and centrality at the same elapsed time}
+
+The cross-sectional outcome is take-up at each village's last observation, so villages differ in how long the lender had been there. The authors' panel records take-up after each trimester. Taking every village observed at trimester $t$, and computing centrality over the matching horizon ($T=t+1$, the authors' own alignment), compares take-up and centrality at the same elapsed time.
+
+Neither model-based measure predicts take-up at any horizon (Table~\ref{tab:panel}, Figure~\ref{fig:panel}): $p$ ranges from \panelCommPMin{} to \panelCommPMax{} for communication centrality and from \panelDiffPMin{} to \panelDiffPMax{} for diffusion centrality. Leaders' eigenvector centrality relative to their village mean is positive from the second trimester on, with $p$ from \panelEvRelPMin{} to \panelEvRelPMax{} using heteroskedasticity-robust (HC1) errors and \panelEvRelHcThreeMin{} to \panelEvRelHcThreeMax{} using small-sample (HC3) errors. Matching trimester $t$ to $T=t$ instead gives the same pattern (Table~\ref{tab:panelcheck}).
+
+\begin{table}[H]
+\centering
+\caption{Take-up after trimester $t$ regressed on leaders' centrality over horizon $T=t+1$, with the paper's five controls. Each column uses the villages observed through trimester $t$. Cells give the coefficient with its HC1 standard error, and below it two-sided $p$-values from HC1 and HC3 errors with $t$ tails. Eigenvector centrality contains no horizon.}
+\label{tab:panel}
+\small
+\input{../tabs/panel}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../figs/panel.pdf}
+\caption{Take-up after trimester $t$ against leaders' centrality over the matching horizon, in percentage points of take-up per standard deviation of the measure. Villages observed through trimester $t$ (count in parentheses); paper's five controls. Points are estimates and lines 95\% confidence intervals from HC1 errors with $t$ tails.}
+\label{fig:panel}
+\end{figure}
+
+\section{The cross-section}
+
+Table~\ref{tab:cross} reproduces the paper's Table 3 (the first block; Table~\ref{tab:table3} sets the printed and recomputed cells side by side) and adds the specifications that give every measure the same information about time.
+
+\begin{table}[H]
+\centering
+\caption{Non-leader take-up regressed on leaders' average centrality, $N=\nVillages$ villages, with the paper's five controls in every row. HC1 standard errors with $t$ tails, as Stata reports \texttt{robust}. Exposure is trimesters since entry. LOO RMSE is the root mean squared error, in percentage points, from predicting each village with the regression fitted to the other 42. Rows in the first two blocks without a stated horizon use the authors' series.}
+\label{tab:cross}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\input{../tabs/cross_section}
+\end{table}
+
+Three things follow. First, the cross-section cannot separate the new measures from exposure. With diffusion centrality beside $T$, its coefficient is unchanged (\diffExpCoef{}) but its standard error more than doubles (\diffExpSe{}), and $T$'s coefficient falls to \diffExpT{}: with a correlation of \corDiffT{}, \nVillages{} villages cannot say which of the two carries the association. That is why the panel comparison above is the cleaner test.
+
+Second, the model-based measures are not better predictors than standard ones. Out of sample, communication centrality (\commLoo{}) predicts worse than exposure alone (\exposureLoo{}). Diffusion centrality (\diffLoo{}) and betweenness centrality, which contains no time (\btwLoo{}), predict equally well. Eigenvector centrality plus exposure has adjusted $R^2$ \evExpAdj{} against \diffAdj{} for diffusion centrality, and out-of-sample error \evExpLoo{} against \diffLoo{}; betweenness plus exposure does slightly better on both (\btwExpAdj{}, \btwExpLoo{}). None of these differences ranks the measures.
+
+Third, recomputing the new measures over one common horizon removes their association with take-up. Diffusion centrality at any common $T$ from 2 to 10 gives $p$-values between \dcCommonPMin{} and \dcCommonPMax{}. Communication centrality at $T=\commonT$ has a coefficient of \ccCommonCoef{} (SE \ccCommonSe{}) and $R^2$ \ccCommonRTwo{} against \controlsRTwo{} for the controls alone; at horizons of 4, 6 and 8 it adds at most \ccCommonGainMax{} to $R^2$. This comparison holds the predictor's horizon fixed while the outcome is still measured at different dates; the panel test removes that mismatch and agrees.
+
+Communication centrality at a common horizon has to be simulated, because the archive contains the authors' series but not the code that produced it. I ported their Matlab simulation (\texttt{GMMDiffusion/diffusion\_model.m}) to a single seed household, with the paper's estimates ($q_N=0.05$, $q_P=0.35$), the leader participation logit in the same code, and \simulations{} runs per leader, counting take-up among the other households. At each village's own horizon the port correlates \ccCorrelation{} with the authors' series with no systematic gap (mean difference \ccMeanGap{}, \ccAbove{} of \nVillages{} villages above; Table~\ref{tab:validation}). A second random seed moves the horizon-\commonT{} coefficient from \ccCommonCoef{} to \ccCommonCoefSecond{}.
+
+\section{A placebo}
+
+Replace the leaders with randomly chosen households, the same number in each village, and compute their diffusion centrality at the village's own $T$. Across \placeboDraws{} draws, \placeboNone{} percent of random seed sets predict take-up at the 5 percent level without controls, and \placeboControls{} percent with the paper's controls (Table~\ref{tab:placebo}). Random households inherit each village's network and calendar, so most of the headline significance is available without knowing who the leaders are. The leaders still rank high: their $t$ of \placeboLeadersT{} without controls is at the \placeboPercentile{}th percentile, and \placeboLeadersTControls{} with controls is at the \placeboPercentileControls{}th. The placebo cannot apportion the rest between network and calendar.
+
+\begin{table}[H]
+\centering
+\caption{Placebo. Each of \placeboDraws{} draws replaces each village's leaders with as many randomly chosen households and averages their diffusion centrality at the village's own $T$. HC1 errors; two-sided $p$-values with $t$ tails; ``Significant'' counts draws with $p<0.05$ and a positive coefficient; ``Beat leaders'' counts draws whose $t$ is at least the leaders'.}
+\label{tab:placebo}
+\small
+\input{../tabs/placebo}
+\end{table}
+
+\section{What survives}
+
+Leaders who are central relative to the rest of their own village are followed by more take-up. In the cross-section with exposure, leaders' diffusion centrality divided by the village mean has a coefficient of \dcRelCoef{} (SE \dcRelSe{}) and relative eigenvector centrality \evRelCoef{} (SE \evRelSe{}), about 2 points of take-up per standard deviation (\sdDcRel{} and \sdEvRel{}). In the panel, relative eigenvector centrality is positive at every trimester from 2 to 5. It is the one network result that survives holding time fixed.
+
+It is fragile (Table~\ref{tab:sensitivity}). With HC3 errors the cross-sectional $p$-values for the relative measures are \relHcThreeMin{} to \relHcThreeMax{}; dropping single villages pushes them as high as \relDropMin{} to \relDropMax{}. One village, number 20 (\villageTwentyMonths{} months of exposure, \villageTwentyTakeup{} percent take-up), moves almost every estimate, the paper's included: without it, communication centrality has $p=\commDropTwentyP$ and eigenvector centrality plus exposure $p=\evExpDropTwentyP$. The safe reading is a positive association of modest size, not an established effect.
+
+So the first part of the paper's finding, that the position of the first-informed matters, survives in a weaker form: what predicts take-up is the leaders' position relative to their village, not the model-based measures. The second part, that model-based centrality predicts better than standard measures, does not hold: among measures given the same information about time, standard ones do as well.
+
+One smaller point. Eigenvector centrality in the replication data is scaled to unit Euclidean length, so the average leader score shrinks with village size (correlation \corEvSize{} with one over the square root of the network's size; \corEvNumhh{} using the number of households). The paper's linear control for the number of households absorbs much but not all of this, which may put raw eigenvector centrality at a disadvantage; the relative version removes the scale.
+
+\section{Is this new?}
+
+I found no published comment or replication that makes this point. \citet{omodei2016untangling} build a multilayer ``diffusion versatility'' on the same 43 villages, set $T$ to the number of trimesters each village was exposed, and use the paper's five controls without an exposure control. \citet{akbarpour2025seeds} simulate the paper's diffusion model on its village networks and find that seeding a few extra random households matches seeding by diffusion centrality; they do not reanalyze the cross-village regressions. \citet{bramoulle2024diffusion} give the measure theoretical foundations and correct a minor inconsistency in the model's description. The authors' later field experiment in 213 other Karnataka villages \citep{banerjee2019gossips} received 8.1 calls on average with random seeds, 6.9 with village elders and 11.7 with seeds nominated by villagers, which fits the result here that formal position is not what matters. These searches covered the obvious venues and terms but were not exhaustive.
+
+\section*{Reproducing this}
+
+The authors' replication package \citep{banerjee2013data} is CC0. \texttt{make analysis} downloads it, checks its SHA-256, and regenerates every table, figure and number in this note; \texttt{make manuscript} compiles it.
+
+\bibliographystyle{abbrvnat}
+\bibliography{references}
+
+\appendix
+\section{Checks}
+
+\begin{table}[H]
+\centering
+\caption{The paper's Table 3, columns 1 and 2: printed and recomputed from the authors' file. HC1 standard errors.}
+\label{tab:table3}
+\small
+\input{../tabs/table3}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Rebuilt leader series against the authors' file, across \nVillages{} villages. Gap is rebuilt minus authors'. Diffusion centrality's largest gap, \dcMaxGap{}, is the rounding in the authors' five-significant-digit export.}
+\label{tab:validation}
+\small
+\input{../tabs/validation}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Sensitivity of the cross-sectional estimates in Table~\ref{tab:cross}. $p$-values from HC1 and HC3 errors with $t$ tails, and the largest $p$ and the range of coefficients from dropping each village in turn. For ``Exposure only'' the statistics refer to exposure.}
+\label{tab:sensitivity}
+\small
+\input{../tabs/sensitivity}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{As Table~\ref{tab:panel}, matching take-up after trimester $t$ to centrality over horizon $T=t$. Communication centrality is simulated for $T\geq 2$ only, so its first column is empty.}
+\label{tab:panelcheck}
+\small
+\input{../tabs/panel_check}
+\end{table}
+
+\end{document}

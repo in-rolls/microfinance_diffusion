@@ -1,0 +1,50 @@
+# Checks of the computed results against the authors' files and the paper.
+source(rprojroot::find_root_file("scripts", "00_config.R", criterion = rprojroot::has_file("DESCRIPTION")))
+for (module in c("data.R", "paper.R")) source(project_file("R", module))
+
+cross_section <- read_result("cross_section.csv")
+validation <- read_result("validation.csv")
+centralities <- read_result("centralities.csv")
+
+test_that("the paper's Table 3, columns 1 and 2, reproduces to the printed precision", {
+  ours <- dplyr::inner_join(paper_table3, dplyr::filter(cross_section, block == "paper"), by = "measure")
+  expect_equal(nrow(ours), 2)
+  expect_equal(round(ours$estimate.y, 3), ours$estimate.x)
+  expect_equal(round(ours$se.y, 3), ours$se.x)
+  expect_equal(round(ours$r2.y, 3), ours$r2.x)
+})
+
+test_that("rebuilt diffusion and eigenvector centrality match the authors' series", {
+  diffusion <- validation[validation$series == "diffusion", ]
+  eigenvector <- validation[validation$series == "eigenvector", ]
+  # The authors exported five significant digits.
+  expect_lt(diffusion$max_gap, 5e-4)
+  expect_lt(eigenvector$max_gap, 1e-5)
+})
+
+test_that("simulated communication centrality tracks the authors' with no systematic gap", {
+  for (run in c("communication", "communication_s2")) {
+    row <- validation[validation$series == run, ]
+    expect_gt(row$correlation, 0.999)
+    expect_lt(abs(row$mean_gap), 5e-4)
+    expect_gt(row$above, 10)
+    expect_lt(row$above, 33)
+  }
+})
+
+test_that("the village list and exposure line up with the authors' panel", {
+  panel <- read_panel_takeup()
+  last <- apply(panel[, grep("^mf_p", names(panel))], 1, \(x) max(which(!is.na(x))) - 1)
+  months <- stats::setNames(months_exposed, villages)[as.character(panel$village)]
+  expect_equal(unname(last), unname(ceiling(months / 4)))
+  expect_setequal(centralities$village, villages)
+})
+
+# An undefined macro already stops the manuscript build (-halt-on-error); this
+# catches a defined macro whose value failed to compute.
+test_that("no macro value is missing", {
+  macros <- readLines(file.path(table_dir, "macros.tex"))[-1]
+  values <- stringr::str_match(macros, "^\\\\newcommand\\{\\\\[A-Za-z]+\\}\\{(.*)\\}$")[, 2]
+  expect_false(anyNA(values))
+  expect_false(any(values %in% c("NA", "--", "", "Inf", "NaN")))
+})

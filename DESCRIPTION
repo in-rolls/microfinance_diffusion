@@ -1,0 +1,32 @@
+Package: diffusion
+Type: Project
+Title: Months, Not Centrality: Exposure Time in "The Diffusion of Microfinance"
+Version: 0.2.0
+Authors@R: person("Gaurav", "Sood", role = c("aut", "cre"))
+Description: Reproduces Banerjee, Chandrasekhar, Duflo and Jackson (Science
+    2013) from their replication package and tests whether the new centrality
+    measures' advantage comes from each village's exposure time.
+License: MIT
+Encoding: UTF-8
+Imports:
+    digest,
+    dplyr,
+    ggplot2,
+    haven,
+    kableExtra,
+    knitr,
+    Matrix,
+    purrr,
+    R.matlab,
+    readr,
+    rprojroot,
+    sandwich,
+    stringr,
+    tibble,
+    tidyr
+Suggests:
+    lintr,
+    renv,
+    styler,
+    testthat
+Config/testthat/edition: 3

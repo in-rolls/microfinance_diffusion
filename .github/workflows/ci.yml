@@ -1,23 +1,30 @@
-name: ci
-
+name: R analysis and manuscript
 on:
   push:
     branches: [main]
   pull_request:
-
+permissions:
+  contents: read
 jobs:
-  reproduce:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv sync --all-groups
-      - run: make lint
-      # Stanford's server refuses GitHub runners; fetch the release mirror
-      # instead. download.py still checks the SHA-256.
+      - uses: actions/checkout@v7.0.1
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.0'
+          use-public-rspm: true
+      - name: Install document tools
+        run: sudo apt-get update && sudo apt-get install -y latexmk texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-extra texlive-science lmodern
+      - uses: r-lib/actions/setup-renv@v2
+      # Stanford's server refuses GitHub runners; fetch the release mirror.
+      # scripts/01_prepare_data.R still checks the SHA-256.
       - run: gh release download data-v4.0 --pattern '*.zip' --dir data
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: make data
-      - run: make analysis
+      - run: make check
       - run: git diff --stat
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: manuscript
+          path: ms/note.pdf

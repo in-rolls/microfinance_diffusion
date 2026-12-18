@@ -1,26 +1,35 @@
-PY = uv run python
+.PHONY: restore analysis manuscript paper format lint test check ci-docker clean
 
-.PHONY: all data analysis lint ci-docker
+restore:
+	Rscript --vanilla -e 'if (!requireNamespace("renv", quietly = TRUE)) install.packages("renv", repos = "https://cloud.r-project.org"); renv::load(project = getwd()); renv::restore(prompt = FALSE)'
 
-all: data analysis
-
-data:
-	$(PY) scripts/download.py
-
-# communication.py takes about eight minutes (two seeds); the rest takes seconds.
+# The communication-centrality simulation (about ten minutes) is checkpointed in
+# data/derived/communication.csv; delete that file to rerun it.
 analysis:
-	$(PY) scripts/centralities.py
-	$(PY) scripts/communication.py
-	$(PY) scripts/regressions.py
-	$(PY) scripts/placebo.py
-	$(PY) scripts/panel.py
-	$(PY) scripts/figure.py
+	Rscript scripts/99_run_all.R
+
+manuscript:
+	cd ms && latexmk -xelatex -interaction=nonstopmode -halt-on-error note.tex
+
+paper: analysis
+	$(MAKE) manuscript
+
+format:
+	Rscript -e 'styler::style_dir("R"); styler::style_dir("scripts"); styler::style_dir("tests")'
 
 lint:
-	uv run black --check scripts
-	uv run isort --check-only scripts
-	uv run flake8 scripts
+	Rscript -e 'l <- unlist(lapply(c("R", "scripts", "tests"), lintr::lint_dir), recursive = FALSE); print(l); quit(status = as.integer(length(l) > 0))'
+
+test: analysis
+	Rscript -e 'testthat::test_dir("tests/testthat", stop_on_failure = TRUE)'
+
+check: paper lint test
 
 ci-docker:
-	docker run --rm -v "$(PWD)":/src -w /src python:3.13-slim sh -c \
-		"pip install -q uv && uv sync -q && make lint all"
+	docker run --rm -v "$(CURDIR):/project" -w /project \
+		-v r_renv_cache:/root/.cache/R/renv \
+		-e RENV_CONFIG_REPOS_OVERRIDE=https://packagemanager.posit.co/cran/latest \
+		rocker/verse:4.6.0 bash -c "tlmgr install latexmk fontspec unicode-math tex-gyre tex-gyre-math booktabs float caption natbib microtype && make restore check"
+
+clean:
+	cd ms && latexmk -C note.tex

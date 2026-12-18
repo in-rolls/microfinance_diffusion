@@ -23,3 +23,8 @@ and the scripts it wrote; paths and line numbers in the reports refer to
 | Stale comparison values in `tabs/` | both | Comparison column removed |
 | Eigenvector size correlation: giant-component size (0.76) vs numHH (0.74) | both | Both reported; note names the giant component |
 | NBER working paper's eigenvector normalization | Codex cites footnote 14 | Claim dropped from the note; not verified here |
+
+The audited code was the Python pipeline. On 2026-12-18 the repository was
+ported to R (kableExtra tables, macros for every number in the text, the
+`know_hidden` layout); the R port reproduces the same results, with the seed
+fix and inference changes above carried over.
