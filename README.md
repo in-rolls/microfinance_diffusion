@@ -77,7 +77,9 @@ The replication package (datav4.0) is CC0. Harvard Dataverse
 (doi:10.7910/DVN/U3BIHX) serves it only after a guestbook form, so
 `download.py` fetches the copy on Jackson's website, which matches the
 Dataverse file's listed size (16,037,457 bytes). The raw files are not
-committed (the full archive unpacks to 1.9 GB).
+committed (the full archive unpacks to 1.9 GB). Stanford's server refuses
+GitHub's runners, so CI downloads an unmodified copy attached to this
+repository's `data-v4.0` release; the checksum is the same.
 
 ## Sources for the literature section
 

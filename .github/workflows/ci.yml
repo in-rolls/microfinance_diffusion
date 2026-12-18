@@ -13,6 +13,11 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --all-groups
       - run: make lint
+      # Stanford's server refuses GitHub runners; fetch the release mirror
+      # instead. download.py still checks the SHA-256.
+      - run: gh release download data-v4.0 --pattern '*.zip' --dir data
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: make data
       - run: make analysis
       - run: git diff --stat
