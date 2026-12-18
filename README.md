@@ -5,9 +5,9 @@ Banerjee, Chandrasekhar, Duflo and Jackson, "The Diffusion of Microfinance,"
 find that two new network measures, communication and diffusion centrality,
 predict village microfinance take-up better than standard centrality measures.
 Both new measures are computed over each village's own months of exposure to
-the lender; none of the standard ones are. This repository shows that once
-every village gets the same horizon, the new measures predict nothing, and a
-standard measure plus exposure does better than either.
+the lender; the standard ones are not. This repository shows that compared at
+equal elapsed time, the new measures do not predict take-up, and that standard
+measures given the same information about time predict about as well.
 
 The write-up is [notes/note.md](notes/note.md).
 
@@ -19,55 +19,55 @@ The write-up is [notes/note.md](notes/note.md).
 2. **The new measures embed exposure.** The horizon T (trimesters since entry)
    explains 82% of the variance in leaders' log communication centrality and
    85% in log diffusion centrality.
-3. **At a common horizon they predict nothing.** Communication centrality at
-   T = 6 for every village: -0.34 (0.84), R² 0.271 against 0.267 for controls
-   alone. Diffusion centrality at any common T from 2 to 10: p = 0.39 to 0.47.
-4. **A standard measure plus exposure wins.** Eigenvector centrality plus
-   trimesters of exposure: R² 0.458, against 0.406 and 0.442 for the two new
-   measures.
-5. **Placebo.** Random households in place of leaders: 44% of 2,000 draws are
-   significant at 5%; the real leaders' t (3.02) sits at the 94th percentile.
-6. **What survives.** Leaders' centrality relative to their own village's mean
-   is worth about 2 points of take-up per SD (mean 18.5%), against 3.5 to 3.9
-   in the paper's specification.
+3. **At equal elapsed time they predict nothing.** In the authors' panel,
+   take-up after trimester t (t = 1 to 5) against centrality over the matching
+   horizon: communication p = 0.31 to 0.80, diffusion p = 0.36 to 0.63.
+4. **No better than standard measures.** In the cross-section, diffusion
+   centrality and betweenness centrality predict equally well out of sample
+   (leave-one-out error 7.73 points each); eigenvector plus exposure ties
+   diffusion centrality on adjusted R² (0.350 vs 0.349).
+5. **What survives, weakly.** Leaders' centrality relative to their village is
+   worth about 2 points of take-up per SD (mean 18.5%); p is about 0.02 with
+   HC1 errors but 0.05 to 0.10 with HC3 errors or after dropping one village.
+   Village 20 is influential for almost every estimate, the paper's included.
 
 ## How the reconstruction was checked
-
-Each step that rebuilds an authors' series is checked against that series
-before anything is built on it:
 
 | Series | Rebuilt from | Agreement with authors' file |
 |---|---|---|
 | Diffusion centrality, own T | Household networks, q = 1/λ₁, T = ceil(months/4) + 1 | r = 1.00000, largest gap 0.0005 |
 | Eigenvector centrality | Same networks, unit-length leading eigenvector | exact |
-| Communication centrality, own T | Python port of `GMMDiffusion/diffusion_model.m`, one seed household, 1,000 runs | r = 0.9997, largest gap 0.003 |
-
-Monte Carlo noise in the common-horizon communication series: a second seed
-correlates 0.9996 with the first at T = 6 and moves its coefficient from -0.34
-to -0.30.
+| Communication centrality, own T | Python port of `GMMDiffusion/diffusion_model.m`, one seed household, seed's own take-up excluded, 1,000 runs, two random seeds | r = 0.9997, mean gap -0.0001, 20/43 villages above |
 
 Months of exposure per village come from `TMonths` in the authors'
-`GMMDiffusion/Main_models_1_3.m`; the Stata files do not carry it.
+`GMMDiffusion/Main_models_1_3.m`. In `panel.dta`, each village's last observed
+trimester equals ceil(months/4) for all 43 villages, which independently checks
+the alignment.
+
+Codex CLI and agy each audited the repository independently; their reports,
+their code and what changed in response are in [notes/audits](notes/audits/).
 
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `scripts/download.py` | Fetches the authors' package, checks SHA-256, extracts the files used |
-| `scripts/centralities.py` | Diffusion (own T, T = 1..11) and eigenvector centrality → `tabs/centrality_check.md` |
-| `scripts/communication.py` | Simulated communication centrality (own T, T = 2..10) → `tabs/communication_check.md` |
-| `scripts/regressions.py` | Every regression and number in the note, beside the note's value → `tabs/regressions.md` |
+| `scripts/centralities.py` | Diffusion (T = 1..11, own T, relative to village mean) and eigenvector centrality → `tabs/centrality_check.md` |
+| `scripts/communication.py` | Simulated communication centrality, two seeds → `tabs/communication_check.md` |
+| `scripts/regressions.py` | Cross-sectional regressions, sensitivity (HC3, leave-one-village-out) and every number in the text → `tabs/regressions.md` |
+| `scripts/panel.py` | Matched-horizon test on `panel.dta` → `tabs/panel.md` |
 | `scripts/placebo.py` | Random-seed placebo → `tabs/placebo.md` |
 | `scripts/figure.py` | `figs/figure1.png` |
 | `data/derived/` | Village-level series the scripts produce |
 | `notes/note.md` | The comment-length note |
+| `notes/audits/` | Independent audits and their disposition |
 
 ## Running it
 
 ```
 uv sync
 make data       # ~16 MB download
-make analysis   # ~5 minutes, almost all in communication.py
+make analysis   # ~9 minutes, almost all in communication.py
 make lint
 ```
 
@@ -79,9 +79,10 @@ The replication package (datav4.0) is CC0. Harvard Dataverse
 Dataverse file's listed size (16,037,457 bytes). The raw files are not
 committed (the full archive unpacks to 1.9 GB).
 
-## Not re-checked here
+## Sources for the literature section
 
-The note's "Is this new?" section (Omodei and Arenas; Akbarpour, Malladi and
-Saberi; Bramoullé and Genicot; the 2019 *REStud* seeding experiment) and its
-statement about the NBER working paper's eigenvector normalization are carried
-over from an earlier session and have not been verified in this repository.
+Checked against the text: Omodei and Arenas (horizon and controls, their
+Table I) and the 2019 *REStud* seeding experiment (8.1, 6.9 and 11.7 calls).
+Checked against an abstract or slides only: Bramoullé and Genicot (RePEc
+abstract) and Akbarpour, Malladi and Saberi (seminar slides; the AER text was
+not accessible).

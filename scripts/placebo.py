@@ -1,30 +1,45 @@
 """Placebo: random households in place of the leaders.
 
 For each draw, pick as many random households in each village as it has
-leaders, average their diffusion centrality at the village's own T, and regress
-take-up on that average with no controls (HC1). If the leaders' t-statistic is
-ordinary among random seed sets, the significance belongs to the village and
-its exposure, not to who the leaders are.
+leaders and average their diffusion centrality at the village's own T. Random
+seed sets keep each village's network and calendar but not the leaders'
+positions, so the share of draws that 'predict' take-up shows how much
+significance the village and its exposure supply on their own. It cannot
+apportion that between network and calendar.
+
+Run without controls and with the paper's five; HC1 errors, two-sided p-values
+from t(n - k), as Stata reports them.
 """
 
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from centralities import diffusion_centrality
-from common import MONTHS, TABS, VILLAGES, load_cross_section, load_village, trimesters
+from common import (
+    CONTROLS,
+    DERIVED,
+    MONTHS,
+    TABS,
+    VILLAGES,
+    load_cross_section,
+    load_village,
+    trimesters,
+)
 
 DRAWS = 2000
 SEED = 20130726
 
 
-def t_stat(y, x):
-    fit = sm.OLS(y, sm.add_constant(x)).fit(cov_type="HC1")
-    return fit.tvalues[1]
+def fit(y, x, controls):
+    columns = x[:, None] if controls is None else np.column_stack([x, controls])
+    result = sm.OLS(y, sm.add_constant(columns)).fit(cov_type="HC1", use_t=True)
+    return result.tvalues[1], result.pvalues[1]
 
 
 def main():
     rng = np.random.default_rng(SEED)
-    y = load_cross_section().set_index("village").loc[VILLAGES, "mf"].to_numpy()
+    cross = load_cross_section().set_index("village").loc[VILLAGES]
+    y = cross["mf"].to_numpy()
     scores, leader_means, counts = [], [], []
     for k in range(len(VILLAGES)):
         adjacency, leader, _, _ = load_village(k)
@@ -34,7 +49,6 @@ def main():
         scores.append(dc)
         leader_means.append(dc[leader].mean())
         counts.append(int(leader.sum()))
-
     draws = np.array(
         [
             [
@@ -44,27 +58,30 @@ def main():
             for _ in range(DRAWS)
         ]
     )
-    placebo_t = np.array([t_stat(y, row) for row in draws])
-    leaders_t = t_stat(y, np.array(leader_means))
-    share_significant = np.mean(placebo_t > 1.96)
-    percentile = np.mean(placebo_t < leaders_t)
+
     lines = [
         "# Placebo: random seed sets in place of the leaders",
         "",
-        f"{DRAWS} draws; diffusion centrality at each village's own T; "
-        "no controls; HC1.",
+        f"{DRAWS} draws; diffusion centrality at each village's own T; HC1, "
+        "two-sided t(n - k) p-values.",
         "",
-        "| Quantity | Note | Recomputed |",
-        "|---|---|---|",
-        "| Share of draws significant at 5% (t > 1.96) | 43% | "
-        f"{share_significant:.0%} |",
-        f"| Median placebo t | 1.86 | {np.median(placebo_t):.2f} |",
-        f"| Leaders' t | 3.02 | {leaders_t:.2f} |",
-        f"| Leaders' percentile among draws | 94th | {100 * percentile:.0f}th |",
+        "| Controls | Draws with p < 0.05, t > 0 | Median placebo t | Leaders' t | "
+        "Leaders' percentile | Draws with t ≥ leaders' |",
+        "|---|---|---|---|---|---|",
     ]
-    pd.Series(placebo_t).to_csv(
-        TABS.parent / "data" / "derived" / "placebo_t.csv", index=False, header=["t"]
-    )
+    saved = {}
+    for label, controls in [("None", None), ("Paper's five", cross[CONTROLS])]:
+        controls = None if controls is None else controls.to_numpy()
+        results = np.array([fit(y, row, controls) for row in draws])
+        t, p = results[:, 0], results[:, 1]
+        leaders_t, _ = fit(y, np.array(leader_means), controls)
+        saved[label] = t
+        lines.append(
+            f"| {label} | {np.mean((p < 0.05) & (t > 0)):.1%} | "
+            f"{np.median(t):.2f} | {leaders_t:.2f} | "
+            f"{100 * np.mean(t < leaders_t):.1f} | {np.mean(t >= leaders_t):.1%} |"
+        )
+    pd.DataFrame(saved).to_csv(DERIVED / "placebo_t.csv", index=False)
     (TABS / "placebo.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

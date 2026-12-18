@@ -7,12 +7,13 @@ all: data analysis
 data:
 	$(PY) scripts/download.py
 
-# communication.py takes about four minutes; everything else takes seconds.
+# communication.py takes about eight minutes (two seeds); the rest takes seconds.
 analysis:
 	$(PY) scripts/centralities.py
 	$(PY) scripts/communication.py
 	$(PY) scripts/regressions.py
 	$(PY) scripts/placebo.py
+	$(PY) scripts/panel.py
 	$(PY) scripts/figure.py
 
 lint:

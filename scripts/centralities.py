@@ -60,6 +60,7 @@ def main():
             "dc_common_relative": dc[COMMON_T][leader].mean() / dc[COMMON_T].mean(),
         }
         row.update({f"dc_t{t}": dc[t][leader].mean() for t in SWEEP})
+        row.update({f"dc_rel_t{t}": dc[t][leader].mean() / dc[t].mean() for t in SWEEP})
         rows.append(row)
 
     ours = pd.DataFrame(rows)
