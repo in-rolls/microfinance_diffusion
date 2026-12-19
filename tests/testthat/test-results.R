@@ -40,6 +40,21 @@ test_that("the village list and exposure line up with the authors' panel", {
   expect_setequal(centralities$village, villages)
 })
 
+test_that("the supplement's Table S7 reproduces to within 0.001 in every cell", {
+  table_s7 <- read_result("table_s7.csv")
+  ours <- matrix(table_s7$correlation, nrow = length(robustness_scales), byrow = TRUE)
+  expect_lt(max(abs(ours - paper_table_s7)), 0.001)
+  expect_true(all(table_s7$villages == 43))
+})
+
+test_that("the horizon regressions recover the paper's estimate at the paper's T", {
+  horizons_result <- read_result("horizons.csv")
+  at_paper <- horizons_result[horizons_result$rule == "scaled" & horizons_result$value == 1, ]
+  expect_equal(round(at_paper$estimate, 3), 0.022)
+  expect_equal(round(at_paper$se, 3), 0.007)
+  expect_equal(sort(horizons_result$value[horizons_result$rule == "common"]), horizons)
+})
+
 # An undefined macro already stops the manuscript build (-halt-on-error); this
 # catches a defined macro whose value failed to compute.
 test_that("no macro value is missing", {

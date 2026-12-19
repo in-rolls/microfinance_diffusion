@@ -11,3 +11,13 @@ utils::unzip(package_zip, files = members, exdir = raw_dir)
 
 centralities <- purrr::map_dfr(seq_along(villages), \(k) leader_centralities(k, sweep))
 write_result(centralities, "centralities.csv")
+
+scaled <- lapply(seq_along(villages), scaled_diffusion, scales = robustness_scales)
+write_result(purrr::map_dfr(scaled, "leader_means"), "scaled_t.csv")
+# A village whose leaders all share one score has no within-village correlation.
+table_s7 <- purrr::map_dfr(scaled, "correlations") |>
+  dplyr::summarise(
+    villages = sum(!is.na(correlation)), correlation = mean(correlation, na.rm = TRUE),
+    .by = c(q_scale, t_scale)
+  )
+write_result(table_s7, "table_s7.csv")

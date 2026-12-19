@@ -20,6 +20,43 @@ groups_of <- function(blocks) {
   })
 }
 
+# The authors' robustness check against a common horizon.
+horizons_result <- read_result("horizons.csv")
+horizon_rows <- horizons_result |>
+  dplyr::transmute(
+    Horizon = dplyr::if_else(
+      rule == "scaled",
+      dplyr::if_else(value == 1, "$T$ (the paper)", paste0("$", num(value, 2), " \\times T$")),
+      paste0("$T = ", value, "$")
+    ),
+    Cor = num(cor_exposure, 2), Coef = with_se(estimate, se), p = num(p), R2 = num(r2)
+  )
+write_kable(
+  horizon_rows, file.path(table_dir, "horizons.tex"), "lrrrr",
+  c("Horizon", "Corr.\\ with exposure", "Coef. (SE)", "$p$", "$R^2$"),
+  groups = list(
+    list(label = "Authors' check: each village's own $T$, scaled", from = 1, to = length(robustness_scales)),
+    list(
+      label = "The same $T$ for every village",
+      from = length(robustness_scales) + 1, to = nrow(horizon_rows)
+    )
+  )
+)
+
+table_s7 <- read_result("table_s7.csv")
+s7_ours <- matrix(table_s7$correlation, nrow = length(robustness_scales), byrow = TRUE)
+stopifnot(
+  identical(unique(table_s7$q_scale), robustness_scales), identical(unique(table_s7$t_scale), robustness_scales)
+)
+s7_rows <- tibble::as_tibble(matrix(num(as.vector(s7_ours), 4), nrow = nrow(s7_ours)), .name_repair = "minimal")
+names(s7_rows) <- num(robustness_scales, 2)
+s7_rows <- dplyr::bind_cols(tibble::tibble(q = num(robustness_scales, 2)), s7_rows)
+write_kable(
+  s7_rows, file.path(table_dir, "table_s7.tex"), paste0("l", strrep("r", length(robustness_scales))),
+  c("Scale of $q$", num(robustness_scales, 2)),
+  header_above = c(" " = 1, "Scale of $T$" = length(robustness_scales))
+)
+
 # Rebuilt series and the paper's Table 3 against the authors' numbers.
 series_labels <- c(
   diffusion = "Diffusion centrality, own T", eigenvector = "Eigenvector centrality",
@@ -155,6 +192,10 @@ relative_sens <- dplyr::filter(sensitivity_rows, block == "relative")
 validation_of <- \(s) validation[validation$series == s, ]
 q <- quantities
 
+scaled_main <- dplyr::filter(horizons_result, rule == "scaled", value >= 0.5)
+scaled_quarter <- dplyr::filter(horizons_result, rule == "scaled", value == 0.25)
+common_rows <- dplyr::filter(horizons_result, rule == "common")
+
 values <- c(
   nVillages = 43,
   monthsMin = q[["months_min"]], monthsMax = q[["months_max"]], tMin = q[["t_min"]], tMax = q[["t_max"]],
@@ -174,7 +215,6 @@ values <- c(
   ccCommonCoef = num(cc_common$estimate, 2), ccCommonSe = num(cc_common$se, 2), ccCommonRTwo = num(cc_common$r2),
   ccCommonCoefSecond = num(q[["common_cc_s2"]], 2),
   ccCommonGainMax = num(q[["common_cc_r2_gain_max"]]),
-  dcCommonPMin = num(q[["common_dc_p_min"]], 2), dcCommonPMax = num(q[["common_dc_p_max"]], 2),
   commonT = common_t,
   panelCommPMin = panel_range("communication", "p_hc1")[1], panelCommPMax = panel_range("communication", "p_hc1")[2],
   panelDiffPMin = panel_range("diffusion", "p_hc1")[1], panelDiffPMax = panel_range("diffusion", "p_hc1")[2],
@@ -202,6 +242,15 @@ values <- c(
   ccAbove = validation_of("communication")$above,
   dcMaxGap = num(validation_of("diffusion")$max_gap, 4),
   corEvSize = num(q[["cor_eigenvector_size"]], 2), corEvNumhh = num(q[["cor_eigenvector_numhh"]], 2),
-  simulations = prettyNum(simulations, big.mark = ",")
+  simulations = prettyNum(simulations, big.mark = ","),
+  sSevenMaxGap = num(max(abs(s7_ours - paper_table_s7)), 4),
+  scaledPMax = num(max(scaled_main$p), 3),
+  scaledCorMin = num(min(scaled_main$cor_exposure), 2),
+  scaledCorMax = num(max(scaled_main$cor_exposure), 2),
+  scaledQuarterP = num(scaled_quarter$p, 2),
+  scaledQuarterCor = num(scaled_quarter$cor_exposure, 2),
+  commonCorMax = num(max(abs(common_rows$cor_exposure)), 2),
+  commonPMin = num(min(common_rows$p), 2), commonPMax = num(max(common_rows$p), 2),
+  meanT = num(q[["mean_t"]], 1)
 )
 write_macros(values, file.path(table_dir, "macros.tex"))

@@ -72,6 +72,28 @@ sensitivity_rows <- purrr::pmap_dfr(with_term, \(block, label, measure, exposure
 })
 write_result(sensitivity_rows, "sensitivity.csv")
 
+# The authors' robustness check scales each village's T, so T stays tied to
+# exposure; the alternative gives every village the same T.
+scaled_t <- read_result("scaled_t.csv")
+horizon_fit <- function(frame, column) {
+  fit <- fit_ols(frame, column)
+  row <- term_of(fit, column)
+  tibble::tibble(
+    estimate = row$estimate, se = row$se, p = row$p, r2 = fit$r2,
+    cor_exposure = stats::cor(frame[[column]], frame$trimesters)
+  )
+}
+horizon_rows <- dplyr::bind_rows(
+  purrr::map_dfr(robustness_scales, \(s) {
+    frame <- dplyr::inner_join(data, dplyr::filter(scaled_t, t_scale == s), by = "village")
+    dplyr::mutate(horizon_fit(frame, "dc"), rule = "scaled", value = s, .before = 1)
+  }),
+  purrr::map_dfr(horizons, \(t) {
+    dplyr::mutate(horizon_fit(data, paste0("dc_t", t)), rule = "common", value = t, .before = 1)
+  })
+)
+write_result(horizon_rows, "horizons.csv")
+
 # Matched horizon: take-up after trimester t against centrality over T = t + 1
 # (the authors' alignment: a village's last observed trimester is
 # ceiling(months / 4) and its T is one more), and T = t as a check.
@@ -146,8 +168,6 @@ quantities <- c(
   mean_t = mean(data$trimesters),
   months_min = min(data$months), months_max = max(data$months),
   t_min = min(data$trimesters), t_max = max(data$trimesters),
-  common_dc_p_min = min(purrr::map_dbl(horizons, \(t) term_of(fit_ols(data, paste0("dc_t", t)), paste0("dc_t", t))$p)),
-  common_dc_p_max = max(purrr::map_dbl(horizons, \(t) term_of(fit_ols(data, paste0("dc_t", t)), paste0("dc_t", t))$p)),
   common_cc_r2_gain_max = max(purrr::map_dbl(c(4, 6, 8), \(t) {
     max(fit_ols(data, paste0("cc_t", t))$r2, fit_ols(data, paste0("cc_t", t, "_s2"))$r2) - base_r2
   })),

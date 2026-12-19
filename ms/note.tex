@@ -42,7 +42,7 @@
 \maketitle
 
 \begin{abstract}
-\citet{banerjee2013diffusion} report that two new network measures, communication and diffusion centrality, predict microfinance take-up in Indian villages better than standard centrality measures. Both new measures are computed over each village's own months of exposure to the lender, and that horizon accounts for \rTwoLogComm{} and \rTwoLogDiff{} percent of their variance. The standard measures contain no time. Compared at equal elapsed time, using the authors' own panel, neither new measure predicts take-up. In the cross-section, standard measures given the same information about time predict about as well. What remains is a modest and fragile association between take-up and how central the leaders are relative to the rest of their village.
+\citet{banerjee2013diffusion} report that two new measures of how well-connected village leaders are, communication and diffusion centrality, predict microfinance take-up across \nVillages{} Indian villages better than standard measures of connectedness. Both new measures count rounds of word-of-mouth, roughly one for every four months the lender had been in the village. A village the lender entered three years ago therefore scores higher than one it entered three months ago, even with the same network: elapsed time explains \rTwoLogComm{} and \rTwoLogDiff{} percent of the variation in the two measures. Elapsed time also raises take-up, because people have had longer to join. The standard measures contain no time. Comparing villages at the same point in time, using the authors' own panel, the new measures do not predict take-up. Given the same information about time, the standard measures predict as well. Computed over the same number of rounds in every village, the new measures lose their association with take-up; the authors' robustness checks never do this. What remains is a modest and fragile association between take-up and how central the leaders are relative to the rest of their village.
 \end{abstract}
 
 \section{The construction}
@@ -59,6 +59,22 @@ Time matters for take-up because a village that has had the lender for three yea
 \caption{Leaders' communication centrality, from the authors' replication file, against months since BSS entered the village. Each point is a village ($N=\nVillages$); the line is a least-squares fit.}
 \label{fig:exposure}
 \end{figure}
+
+\section{Why the horizon, and what the authors checked}
+
+The choice of $T$ follows from the paper's model. News of BSS spreads in rounds, one round roughly a trimester, so by the time of the survey it can have traveled only as many rounds as the lender had been present. The structural estimation simulates exactly that many rounds in each village, and diffusion centrality inherits the same $T$ (\meanT{} on average). The supplement concedes that ``we do not truly observe the rounds of communication.'' For ranking households within a village this choice is harmless: every household in a village shares one $T$. It matters only when villages are compared with one another, which is what the take-up regression does.
+
+The paper reports two checks on $q$ and $T$, and both keep each village's $T$ tied to its own exposure. The main text says that the advantage over standard measures ``is robust to choosing values of $q$ and $T$ within a range of 25\% around their assumed value.'' The supplement's Table S7 scales each village's $q$ and $T$ by factors from 0.25 to 2 and reports how strongly leaders' diffusion centrality correlates with the main-text values. That correlation is computed across leaders within each village and averaged over villages; recomputing it this way reproduces all 64 printed cells to within \sSevenMaxGap{} (Table~\ref{tab:s7}). It shows that the ranking of leaders within a village is stable. It says nothing about the comparison across villages.
+
+Table~\ref{tab:horizons} runs the paper's regression both ways. Scaling each village's own $T$ by 0.5 to 2 leaves diffusion centrality correlated \scaledCorMin{} to \scaledCorMax{} with exposure, and leaves it significant ($p \leq \scaledPMax$). At 0.25, where most villages get one or two rounds, the correlation with exposure falls to \scaledQuarterCor{} and $p$ rises to \scaledQuarterP{}. Giving every village the same $T$, from 2 to 10, removes the correlation with exposure (at most \commonCorMax{} in absolute value) and the association with take-up ($p$ from \commonPMin{} to \commonPMax{}). The authors' check passes because it keeps the clock in the measure.
+
+\begin{table}[H]
+\centering
+\caption{Non-leader take-up regressed on leaders' diffusion centrality under different horizons, $N=\nVillages$ villages, with the paper's five controls. The first block multiplies each village's own $T$ by a factor (rounded to whole rounds, at least one), as in the authors' check; the second gives every village the same $T$. ``Corr.\ with exposure'' is the correlation across villages between leaders' diffusion centrality and $T$. HC1 standard errors with $t$ tails.}
+\label{tab:horizons}
+\small
+\input{../tabs/horizons}
+\end{table}
 
 \section{Take-up and centrality at the same elapsed time}
 
@@ -98,7 +114,7 @@ Three things follow. First, the cross-section cannot separate the new measures f
 
 Second, the model-based measures are not better predictors than standard ones. Out of sample, communication centrality (\commLoo{}) predicts worse than exposure alone (\exposureLoo{}). Diffusion centrality (\diffLoo{}) and betweenness centrality, which contains no time (\btwLoo{}), predict equally well. Eigenvector centrality plus exposure has adjusted $R^2$ \evExpAdj{} against \diffAdj{} for diffusion centrality, and out-of-sample error \evExpLoo{} against \diffLoo{}; betweenness plus exposure does slightly better on both (\btwExpAdj{}, \btwExpLoo{}). None of these differences ranks the measures.
 
-Third, recomputing the new measures over one common horizon removes their association with take-up. Diffusion centrality at any common $T$ from 2 to 10 gives $p$-values between \dcCommonPMin{} and \dcCommonPMax{}. Communication centrality at $T=\commonT$ has a coefficient of \ccCommonCoef{} (SE \ccCommonSe{}) and $R^2$ \ccCommonRTwo{} against \controlsRTwo{} for the controls alone; at horizons of 4, 6 and 8 it adds at most \ccCommonGainMax{} to $R^2$. This comparison holds the predictor's horizon fixed while the outcome is still measured at different dates; the panel test removes that mismatch and agrees.
+Third, recomputing the new measures over one common horizon removes their association with take-up. For diffusion centrality this is the second block of Table~\ref{tab:horizons}. Communication centrality at $T=\commonT$ has a coefficient of \ccCommonCoef{} (SE \ccCommonSe{}) and $R^2$ \ccCommonRTwo{} against \controlsRTwo{} for the controls alone; at horizons of 4, 6 and 8 it adds at most \ccCommonGainMax{} to $R^2$. This comparison holds the predictor's horizon fixed while the outcome is still measured at different dates; the panel test removes that mismatch and agrees.
 
 Communication centrality at a common horizon has to be simulated, because the archive contains the authors' series but not the code that produced it. I ported their Matlab simulation (\texttt{GMMDiffusion/diffusion\_model.m}) to a single seed household, with the paper's estimates ($q_N=0.05$, $q_P=0.35$), the leader participation logit in the same code, and \simulations{} runs per leader, counting take-up among the other households. At each village's own horizon the port correlates \ccCorrelation{} with the authors' series with no systematic gap (mean difference \ccMeanGap{}, \ccAbove{} of \nVillages{} villages above; Table~\ref{tab:validation}). A second random seed moves the horizon-\commonT{} coefficient from \ccCommonCoef{} to \ccCommonCoefSecond{}.
 
@@ -161,6 +177,14 @@ The authors' replication package \citep{banerjee2013data} is CC0. \texttt{make a
 \label{tab:sensitivity}
 \small
 \input{../tabs/sensitivity}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{The supplement's Table S7, recomputed: the correlation between leaders' diffusion centrality at $q = s_q/\lambda_1$ and horizon $\operatorname{round}(s_T\,T)$ and the paper's values ($s_q = s_T = 1$), computed across leaders within each village and averaged over the \nVillages{} villages. $\lambda_1$ is the largest eigenvalue of the village network. The largest difference from the printed table is \sSevenMaxGap{}.}
+\label{tab:s7}
+\small
+\input{../tabs/table_s7}
 \end{table}
 
 \begin{table}[H]

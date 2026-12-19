@@ -4,8 +4,9 @@ read_result <- \(name) readr::read_csv(file.path(derived_dir, name), show_col_ty
 write_result <- \(data, name) readr::write_csv(data, file.path(derived_dir, name))
 
 # Numbers print with a true minus sign; missing cells print as an en dash.
+# Adding zero after rounding turns a negative zero into "0.00".
 num <- function(x, digits = 3) {
-  out <- formatC(x, format = "f", digits = digits)
+  out <- formatC(round(x, digits) + 0, format = "f", digits = digits)
   out <- sub("^-", "$-$", out)
   dplyr::if_else(is.na(x), "--", out)
 }
