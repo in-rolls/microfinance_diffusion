@@ -29,6 +29,7 @@ in `tabs/macros.tex`; nothing in the manuscript is typed by hand.
 | `scripts/04_tables.R` | `tabs/*.tex` and `tabs/macros.tex` |
 | `tests/testthat/` | Table 3 reproduction, series against the authors', alignment, macros |
 | `ms/note.tex` | The note |
+| Sources | [Article](https://doi.org/10.1126/science.1236498) · [Supplement, Table S7, p. 18](https://web.stanford.edu/~arungc/BCDJ.SM.pdf#page=18) · [Data and code](https://doi.org/10.7910/DVN/U3BIHX) |
 | `notes/audits/` | Independent audits by Codex CLI and agy, and what changed in response |
 
 ## Running it
