@@ -203,6 +203,7 @@ common_rows <- dplyr::filter(horizons_result, rule == "common")
 
 last_diffusion <- dplyr::filter(full_panel, t == max(periods), measure == "diffusion")
 values <- c(
+  panelGap = num(q[["mean_absolute_gap_pp"]], 2),
   fullDiffP = num(last_diffusion$p_hc1), fullDiffHcThree = num(last_diffusion$p_hc3),
   nVillages = 43,
   monthsMin = q[["months_min"]], monthsMax = q[["months_max"]], tMin = q[["t_min"]], tMax = q[["t_max"]],

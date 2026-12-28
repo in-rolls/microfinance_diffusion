@@ -79,3 +79,8 @@ test_that("a recorded trimester need not cover four full months", {
   expect_equal(round(fifth$estimate, 4), 0.0432)
   expect_equal(round(c(fifth$p_hc1, fifth$p_hc3), 3), c(0.029, 0.126))
 })
+
+test_that("the last panel rate differs from non-leader take-up", {
+  q <- tibble::deframe(read_result("quantities.csv"))
+  expect_equal(round(unname(q["mean_absolute_gap_pp"]), 3), 1.218)
+})

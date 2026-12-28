@@ -161,7 +161,11 @@ per_sd <- \(measure, extra = character()) {
   term_of(fit_ols(data, c(measure, extra)), measure)$estimate * stats::sd(data[[measure]])
 }
 first_period <- stats::lm(stats::reformulate(c("trimesters", controls), response = "mf_p1"), data = data)
+last_panel <- vapply(seq_len(nrow(data)), function(i) {
+  data[[paste0("mf_p", ceiling(data$months[i] / 4))]][i]
+}, numeric(1))
 quantities <- c(
+  mean_absolute_gap_pp = 100 * mean(abs(last_panel - data$mf)),
   r2_log_communication = r2_of(log(data$communication_centrality_leader), log(data$trimesters)),
   r2_log_diffusion = r2_of(log(data$diffusion_centrality_leader), log(data$trimesters)),
   cor_communication_months = stats::cor(data$communication_centrality_leader, data$months),
