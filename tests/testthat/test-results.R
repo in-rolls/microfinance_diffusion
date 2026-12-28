@@ -63,3 +63,19 @@ test_that("no macro value is missing", {
   expect_false(anyNA(values))
   expect_false(any(values %in% c("NA", "--", "", "Inf", "NaN")))
 })
+
+test_that("a recorded trimester need not cover four full months", {
+  observed <- read_result("panel.csv")
+  full <- read_result("panel_full.csv")
+  panel <- read_panel_takeup()
+  months <- months_exposed[match(panel$village, villages)]
+  for (t in periods) {
+    available <- !is.na(panel[[paste0("mf_p", t)]])
+    expect_equal(unique(observed$n[observed$t == t]), sum(available))
+    expect_equal(unique(full$n[full$t == t]), sum(available & months >= 4 * t))
+  }
+  fifth <- subset(full, measure == "diffusion" & t == 5)
+  expect_equal(fifth$n, 20)
+  expect_equal(round(fifth$estimate, 4), 0.0432)
+  expect_equal(round(c(fifth$p_hc1, fifth$p_hc3), 3), c(0.029, 0.126))
+})

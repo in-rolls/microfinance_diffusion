@@ -101,24 +101,28 @@ panel_measures <- c(
   communication = "cc_t%d", diffusion = "dc_t%d", diffusion_relative = "dc_rel_t%d",
   eigenvector = "eigenvector_centrality_leader", eigenvector_relative = "eigenvector_relative"
 )
-panel_rows <- tidyr::expand_grid(t = periods, offset = c(1, 0), measure = names(panel_measures)) |>
-  purrr::pmap_dfr(\(t, offset, measure) {
-    pattern <- panel_measures[[measure]]
-    column <- if (grepl("%d", pattern, fixed = TRUE)) sprintf(pattern, t + offset) else pattern
-    outcome <- paste0("mf_p", t)
-    subset <- data[!is.na(data[[outcome]]), ]
-    if (!column %in% names(subset)) {
-      return(NULL)
-    }
-    hc1 <- term_of(fit_ols(subset, column, outcome), column)
-    hc3 <- term_of(fit_ols(subset, column, outcome, type = "HC3"), column)
-    tibble::tibble(
-      t = t, offset = offset, measure = measure, n = nrow(subset),
-      estimate = hc1$estimate, se = hc1$se, p_hc1 = hc1$p, p_hc3 = hc3$p,
-      sd = stats::sd(subset[[column]]), df = hc1$df
-    )
-  })
-write_result(panel_rows, "panel.csv")
+panel_rows <- function(offsets, full) {
+  tidyr::expand_grid(t = periods, offset = offsets, measure = names(panel_measures)) |>
+    purrr::pmap_dfr(\(t, offset, measure) {
+      pattern <- panel_measures[[measure]]
+      column <- if (grepl("%d", pattern, fixed = TRUE)) sprintf(pattern, t + offset) else pattern
+      outcome <- paste0("mf_p", t)
+      subset <- data[!is.na(data[[outcome]]), ]
+      if (full) subset <- subset[subset$months >= 4 * t, ]
+      if (!column %in% names(subset)) {
+        return(NULL)
+      }
+      hc1 <- term_of(fit_ols(subset, column, outcome), column)
+      hc3 <- term_of(fit_ols(subset, column, outcome, type = "HC3"), column)
+      tibble::tibble(
+        t = t, offset = offset, measure = measure, n = nrow(subset),
+        estimate = hc1$estimate, se = hc1$se, p_hc1 = hc1$p, p_hc3 = hc3$p,
+        sd = stats::sd(subset[[column]]), df = hc1$df
+      )
+    })
+}
+write_result(panel_rows(c(1, 0), FALSE), "panel.csv")
+write_result(panel_rows(1, TRUE), "panel_full.csv")
 
 # Placebo: random households in place of the leaders, as many per village, with
 # diffusion centrality at the village's own T.

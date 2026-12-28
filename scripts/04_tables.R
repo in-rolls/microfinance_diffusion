@@ -150,6 +150,11 @@ write_kable(
   panel_table(main_panel), file.path(table_dir, "panel.tex"), "lrrrrr", period_header(main_panel),
   header_above = c(" " = 1, "Trimester since entry (villages observed)" = 5)
 )
+full_panel <- read_result("panel_full.csv")
+write_kable(
+  panel_table(full_panel), file.path(table_dir, "panel_full.tex"), "lrrrrr", period_header(full_panel),
+  header_above = c(" " = 1, "Trimester since entry (villages with at least four months per period)" = 5)
+)
 check_panel <- dplyr::filter(panel, offset == 0)
 write_kable(
   panel_table(check_panel), file.path(table_dir, "panel_check.tex"), "lrrrrr", period_header(check_panel),
@@ -196,7 +201,9 @@ scaled_main <- dplyr::filter(horizons_result, rule == "scaled", value >= 0.5)
 scaled_quarter <- dplyr::filter(horizons_result, rule == "scaled", value == 0.25)
 common_rows <- dplyr::filter(horizons_result, rule == "common")
 
+last_diffusion <- dplyr::filter(full_panel, t == max(periods), measure == "diffusion")
 values <- c(
+  fullDiffP = num(last_diffusion$p_hc1), fullDiffHcThree = num(last_diffusion$p_hc3),
   nVillages = 43,
   monthsMin = q[["months_min"]], monthsMax = q[["months_max"]], tMin = q[["t_min"]], tMax = q[["t_max"]],
   meanTakeup = num(100 * q[["mean_takeup"]], 1),
