@@ -5,9 +5,12 @@ Banerjee, Chandrasekhar, Duflo and Jackson, "The Diffusion of Microfinance,"
 find that two new network measures, communication and diffusion centrality,
 predict village microfinance take-up better than standard centrality measures.
 Both new measures are computed over each village's own months of exposure to
-the lender; the standard ones are not. Compared at equal elapsed time, using
-the authors' panel, the new measures do not predict take-up, and standard
-measures given the same information about time predict about as well.
+the lender; the standard ones are not. Comparing villages in the same
+reported period gives little evidence that the new measures predict take-up.
+The panel rate differs from the cross-sectional non-leader rate, and the
+last period can be partial. The appendix repeats the comparison with
+villages observed for the full period. Standard measures given the same
+information about time predict about as well in the cross-section.
 
 The write-up is [ms/note.tex](ms/note.tex). Every table in `tabs/` is written by
 `scripts/04_tables.R` with kableExtra, and every number in the text is a macro
