@@ -219,6 +219,7 @@ values <- c(
   diffExpCoef = num(diff_exp$estimate), diffExpSe = num(diff_exp$se), diffExpT = num(diff_exp$exposure),
   evExpRTwo = num(ev_exp$r2), evExpAdj = num(ev_exp$adj_r2), evExpLoo = num(100 * ev_exp$loo_rmse, 2),
   btwLoo = num(100 * btw$loo_rmse, 2), btwExpAdj = num(btw_exp$adj_r2), btwExpLoo = num(100 * btw_exp$loo_rmse, 2),
+  exposureRTwo = num(exposure_only$r2),
   exposureLoo = num(100 * exposure_only$loo_rmse, 2), controlsRTwo = num(controls_only$r2),
   ccCommonCoef = num(cc_common$estimate, 2), ccCommonSe = num(cc_common$se, 2), ccCommonRTwo = num(cc_common$r2),
   ccCommonCoefSecond = num(q[["common_cc_s2"]], 2),

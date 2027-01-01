@@ -52,7 +52,7 @@ paper_table_s7 <- matrix(
   nrow = 8, byrow = TRUE, dimnames = list(q = robustness_scales, t = robustness_scales)
 )
 
-figure_sizes <- list(exposure = c(width = 5, height = 3.6), panel = c(width = 6.5, height = 3.4))
+figure_sizes <- list(exposure = c(width = 6.5, height = 3.1), panel = c(width = 6.5, height = 3.4))
 figure_dpi <- 180
 reference_color <- "grey60"
 point_color <- "grey20"

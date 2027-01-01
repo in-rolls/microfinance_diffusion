@@ -13,8 +13,8 @@ villages observed for the full period. Standard measures given the same
 information about time predict about as well in the cross-section.
 
 The write-up is [ms/note.tex](ms/note.tex). Every table in `tabs/` is written by
-`scripts/04_tables.R` with kableExtra, and every number in the text is a macro
-in `tabs/macros.tex`; nothing in the manuscript is typed by hand.
+`scripts/04_tables.R` with kableExtra, and estimates in the text come from macros
+in `tabs/macros.tex`. The related work section reports figures from the cited studies.
 
 ## Layout
 

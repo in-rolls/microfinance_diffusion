@@ -42,7 +42,7 @@
 \maketitle
 
 \begin{abstract}
-\citet{banerjee2013diffusion} report that two new measures of how well-connected village leaders are, communication and diffusion centrality, predict microfinance take-up across \nVillages{} Indian villages better than standard measures of connectedness. Both new measures count rounds of word-of-mouth, roughly one for every four months the lender had been in the village. A village the lender entered three years ago therefore scores higher than one it entered three months ago, even with the same network: elapsed time explains \rTwoLogComm{} and \rTwoLogDiff{} percent of the variation in the two measures. Longer exposure also gives people more time to join. The standard measures contain no time. Comparing villages in the same period of the authors' panel gives little evidence that the new measures predict take-up. Given the same information about time, the standard measures predict as well. Computed over the same number of rounds in every village, the evidence for an association weakens; the authors' robustness checks never do this. What remains is a modest and fragile association between take-up and how central the leaders are relative to the rest of their village.
+\citet{banerjee2013diffusion} report that communication centrality “substantially outperforms other standard network measures of centrality in predicting microfinance participation” and that diffusion centrality “inherits its predictive properties.” Both measures give information more rounds to spread in villages where the lender entered earlier. Across \nVillages{} villages, the log of the number of rounds explains \rTwoLogComm{} percent of the variation in log communication centrality and \rTwoLogDiff{} percent in log diffusion centrality among village leaders. Adding exposure to the paper's controls explains as much variation in take-up as adding communication centrality ($R^2$ of \exposureRTwo{} and \commRTwo{}, respectively). With the same \commonT{} rounds in every village, simulated communication centrality raises $R^2$ from \controlsRTwo{} to \ccCommonRTwo{}. Standard measures given the same information about time predict about as well as the new measures. Take-up is higher where leaders are more central relative to their village, though a few villages influence the estimates.
 \end{abstract}
 
 \section{The construction}
@@ -55,8 +55,8 @@ Time matters for take-up because a village that has had the lender for three yea
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\textwidth]{../figs/exposure.pdf}
-\caption{Leaders' communication centrality, from the authors' replication file, against months since BSS entered the village. Each point is a village ($N=\nVillages$); the line is a least-squares fit.}
+\includegraphics[width=\textwidth]{../figs/exposure.pdf}
+\caption{Each point represents one of \nVillages{} villages. A shows the authors' average communication centrality for leaders against months of exposure. B shows non-leader take-up against leaders' simulated communication centrality over \commonT{} rounds in every village. Both lines are unadjusted least-squares fits. The slight upward slope in B turns negative after adjusting for the five village characteristics (Table~\ref{tab:cross}).}
 \label{fig:exposure}
 \end{figure}
 
@@ -114,7 +114,7 @@ Table~\ref{tab:cross} reproduces the paper's Table 3 (the first block; Table~\re
 
 Three things follow. First, the cross-section cannot separate the new measures from exposure. With diffusion centrality beside $T$, its coefficient is unchanged (\diffExpCoef{}) but its standard error more than doubles (\diffExpSe{}), and $T$'s coefficient falls to \diffExpT{}: with a correlation of \corDiffT{}, \nVillages{} villages cannot say which of the two carries the association. The panel comparison above narrows the range of exposure within each regression.
 
-Second, the model-based measures show no clear predictive advantage over standard ones. Out of sample, communication centrality (\commLoo{}) predicts worse than exposure alone (\exposureLoo{}). Diffusion centrality (\diffLoo{}) and betweenness centrality, which contains no time (\btwLoo{}), predict equally well. Eigenvector centrality plus exposure has adjusted $R^2$ \evExpAdj{} against \diffAdj{} for diffusion centrality, and out-of-sample error \evExpLoo{} against \diffLoo{}; betweenness plus exposure does slightly better on both (\btwExpAdj{}, \btwExpLoo{}). None of these differences ranks the measures.
+Second, the model-based measures show no clear predictive advantage over standard ones. Adding exposure to eigenvector centrality gives $R^2$ of \evExpRTwo{}, above \commRTwo{} for communication and \diffRTwo{} for diffusion. The first regression has an extra predictor. How well does each regression predict a village left out of the fit? Communication centrality (\commLoo{}) predicts worse than exposure alone (\exposureLoo{}). Diffusion centrality (\diffLoo{}) and betweenness centrality, which contains no time (\btwLoo{}), predict equally well. Eigenvector centrality plus exposure has adjusted $R^2$ \evExpAdj{} against \diffAdj{} for diffusion centrality, and out-of-sample error \evExpLoo{} against \diffLoo{}; betweenness plus exposure does slightly better on both (\btwExpAdj{}, \btwExpLoo{}). None of these differences ranks the measures.
 
 Third, recomputing the new measures over one common horizon weakens the evidence for an association with take-up. For diffusion centrality this is the second block of Table~\ref{tab:horizons}. Communication centrality at $T=\commonT$ has a coefficient of \ccCommonCoef{} (SE \ccCommonSe{}) and $R^2$ \ccCommonRTwo{} against \controlsRTwo{} for the controls alone; at horizons of 4, 6 and 8 it adds at most \ccCommonGainMax{} to $R^2$. This comparison holds the predictor's horizon fixed while the outcome is still measured at different dates; the panel test narrows that mismatch.
 
@@ -134,18 +134,26 @@ Replace the leaders with randomly chosen households, the same number in each vil
 
 \section{What survives}
 
-Leaders who are central relative to the rest of their own village are followed by more take-up. In the cross-section with exposure, leaders' diffusion centrality divided by the village mean has a coefficient of \dcRelCoef{} (SE \dcRelSe{}) and relative eigenvector centrality \evRelCoef{} (SE \evRelSe{}), about 2 points of take-up per standard deviation (\sdDcRel{} and \sdEvRel{}). In the panel, relative eigenvector centrality is positive at every trimester from 2 to 5. The strength of the evidence varies with the period and the choice of standard errors.
+Leaders who are central relative to the rest of their own village are followed by more take-up. In the cross-section with exposure, leaders' diffusion centrality divided by the village mean has a coefficient of \dcRelCoef{} (SE \dcRelSe{}) and relative eigenvector centrality \evRelCoef{} (SE \evRelSe{}), about 2 points of take-up per standard deviation (\sdDcRel{} and \sdEvRel{}) against a mean of \meanTakeup{} percent. In the paper's specification, a standard deviation in communication centrality corresponds to \sdComm{} points and one in diffusion centrality to \sdDiff{} points. These comparisons change both the measure and the controls. In the panel, relative eigenvector centrality is positive at every trimester from 2 to 5. The strength of the evidence varies with the period and the choice of standard errors.
 
 The association is fragile (Table~\ref{tab:sensitivity}). With HC3 errors the cross-sectional $p$-values for the relative measures are \relHcThreeMin{} to \relHcThreeMax{}; dropping single villages pushes them as high as \relDropMin{} to \relDropMax{}. One village, number 20 (\villageTwentyMonths{} months of exposure, \villageTwentyTakeup{} percent take-up), moves almost every estimate, the paper's included: without it, communication centrality has $p=\commDropTwentyP$ and eigenvector centrality plus exposure $p=\evExpDropTwentyP$. The safe reading is a positive association of modest size, not an established effect.
 
 So the first part of the paper's finding, that the position of the first-informed matters, survives in a weaker form: take-up is associated with the leaders' position relative to their village. The second part, that model-based centrality predicts better than standard measures, finds little support here. Given the same information about time, standard measures perform about as well.
 
-One smaller point. Eigenvector centrality in the replication data is scaled to unit Euclidean length, so the average leader score shrinks with village size (correlation \corEvSize{} with one over the square root of the network's size; \corEvNumhh{} using the number of households). The paper's linear control for the number of households absorbs much but not all of this, which may put raw eigenvector centrality at a disadvantage; the relative version removes the scale.
+The replication data scale eigenvector centrality so that the squared scores sum to one.\footnote{\citet[footnote~14]{banerjee2012diffusion} describe scaling the scores to sum to one. The \href{https://web.stanford.edu/~arungc/BCDJ.SM.pdf\#page=10}{published supplement, footnote~8}, specifies unit Euclidean length, as in the replication data. Dividing by the village mean cancels either scaling factor.} Under this convention, the average leader score shrinks with village size (correlation \corEvSize{} with one over the square root of the network's size; \corEvNumhh{} using the number of households). The paper's linear control for the number of households absorbs much but not all of this, which may put raw eigenvector centrality at a disadvantage; the relative version removes the scale.
 
-\section*{Reproducing this}
+\section{Related work}
+
+\citet{omodei2016} distinguish types of social ties in the same villages. Their measure, diffusion versatility, retains each village's exposure horizon. Their Table~I includes the five village controls and leaves exposure out of the regression. \citet{bramoulle2018} clarify who must pass a message on for diffusion centrality to count expected transmissions. Here the number of rounds varies across villages.
+
+\citet{akbarpour2025} show that in a model where each newly informed person has one chance to pass news to each neighbor, adding a few randomly selected people can offset the advantage of choosing whom to inform using the network. In a field experiment, \citet{banerjee2019} asked villagers to spread news of a phone-based lottery. Villages averaged 6.9 calls when elders received the news first, 8.1 when randomly chosen households did, and 11.7 when villagers nominated people who were good at spreading news. BSS approached designated leaders throughout, so the village regressions cannot compare seeding strategies.
+
+\paragraph{Replication.}
 
 The authors' replication package \citep{banerjee2013data} is CC0. \texttt{make analysis} downloads it, checks its SHA-256, and regenerates every table, figure and number in this note; \texttt{make manuscript} compiles it.
 
+\renewcommand{\bibfont}{\small}
+\setlength{\bibsep}{3pt}
 \bibliographystyle{abbrvnat}
 \bibliography{references}
 
