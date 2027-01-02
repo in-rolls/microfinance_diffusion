@@ -201,6 +201,12 @@ scaled_main <- dplyr::filter(horizons_result, rule == "scaled", value >= 0.5)
 scaled_quarter <- dplyr::filter(horizons_result, rule == "scaled", value == 0.25)
 common_rows <- dplyr::filter(horizons_result, rule == "common")
 
+rankings <- dplyr::filter(read_result("scaled_t.csv"), t_scale %in% c(0.75, 1.25))
+switches <- dplyr::filter(rankings, original_top_score < top_score) |>
+  dplyr::arrange(t_scale)
+stopifnot(all(rankings$n_top == 1), identical(switches$t_scale, c(0.75, 1.25)))
+shortfall <- 1 - switches$original_top_score / switches$top_score
+
 last_diffusion <- dplyr::filter(full_panel, t == max(periods), measure == "diffusion")
 values <- c(
   panelGap = num(q[["mean_absolute_gap_pp"]], 2),
@@ -252,6 +258,8 @@ values <- c(
   dcMaxGap = num(validation_of("diffusion")$max_gap, 4),
   corEvSize = num(q[["cor_eigenvector_size"]], 2), corEvNumhh = num(q[["cor_eigenvector_numhh"]], 2),
   simulations = prettyNum(simulations, big.mark = ","),
+  sameTop = length(setdiff(rankings$village, switches$village)),
+  shorterGap = pct(shortfall[1], 2), longerGap = pct(shortfall[2], 2),
   sSevenMaxGap = num(max(abs(s7_ours - paper_table_s7)), 4),
   scaledPMax = num(max(scaled_main$p), 3),
   scaledCorMin = num(min(scaled_main$cor_exposure), 2),

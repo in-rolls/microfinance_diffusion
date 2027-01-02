@@ -84,3 +84,15 @@ test_that("the last panel rate differs from non-leader take-up", {
   q <- tibble::deframe(read_result("quantities.csv"))
   expect_equal(round(unname(q["mean_absolute_gap_pp"]), 3), 1.218)
 })
+
+test_that("the two horizon changes displace different top leaders", {
+  ranks <- subset(read_result("scaled_t.csv"), t_scale %in% c(0.75, 1.25))
+  expect_equal(table(factor(ranks$village, levels = villages)) |> as.integer(), rep(2L, length(villages)))
+  expect_true(all(ranks$n_top == 1))
+  changed <- subset(ranks, original_top_score < top_score)
+  changed <- changed[order(changed$t_scale), ]
+  expect_equal(changed$village, c(47, 55))
+  expect_equal(changed$t_scale, c(0.75, 1.25))
+  expect_equal(changed$horizon, c(4, 8))
+  expect_equal(round(1 - changed$original_top_score / changed$top_score, 6), c(0.043520, 0.039935))
+})

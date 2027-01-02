@@ -48,7 +48,7 @@ leader_centralities <- function(k, horizons) {
 # the correlation across a village's leaders between diffusion centrality at
 # (q_scale / lambda_1, round(t_scale * T)) and at the paper's (1 / lambda_1, T),
 # averaged over villages; this definition reproduces the printed table. Also
-# returns each village's leader mean at the paper's q for every T scale.
+# returns the leader mean and the original top leader's standing at the paper's q for every T scale.
 scaled_diffusion <- function(k, scales) {
   net <- read_village(k)
   own_t <- trimesters(months_exposed[k])
@@ -60,11 +60,17 @@ scaled_diffusion <- function(k, scales) {
     vapply(scaled_t, \(h) stats::cor(baseline, dc[[as.character(h)]][net$leader]), numeric(1))
   }))
   at_paper_q <- diffusion_centrality(net$adjacency, unique(scaled_t))
+  top <- which.max(baseline)
+  stopifnot(sum(baseline == max(baseline)) == 1)
+  scores <- lapply(scaled_t, \(h) at_paper_q[[as.character(h)]][net$leader])
   list(
     correlations = dplyr::mutate(grid, village = villages[k], .before = 1),
     leader_means = tibble::tibble(
       village = villages[k], t_scale = scales, horizon = scaled_t,
-      dc = vapply(scaled_t, \(h) mean(at_paper_q[[as.character(h)]][net$leader]), numeric(1))
+      dc = vapply(scores, mean, numeric(1)),
+      original_top_score = vapply(scores, \(x) x[top], numeric(1)),
+      top_score = vapply(scores, max, numeric(1)),
+      n_top = vapply(scores, \(x) sum(x == max(x)), integer(1))
     )
   )
 }
