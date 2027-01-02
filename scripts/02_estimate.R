@@ -65,6 +65,13 @@ cross_section <- purrr::pmap_dfr(specs, \(block, label, measure, exposure) {
 })
 write_result(cross_section, "cross_section.csv")
 
+# Only the regression is refitted. All scores use the same deadline within a comparison.
+errors <- purrr::map_dfr(horizons, function(t) {
+  error <- function(prefix) fit_ols(data, c(paste0(prefix, t), "trimesters"))$loo_rmse
+  data.frame(rounds = t, communication = error("cc_t"), diffusion = error("dc_t"))
+})
+write_result(errors, "prediction.csv")
+
 with_term <- dplyr::filter(specs, !is.na(measure) | exposure)
 sensitivity_rows <- purrr::pmap_dfr(with_term, \(block, label, measure, exposure) {
   sensitivity(data, regressors_of(measure, exposure), if (is.na(measure)) "trimesters" else measure) |>

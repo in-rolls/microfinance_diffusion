@@ -96,3 +96,26 @@ test_that("the two horizon changes displace different top leaders", {
   expect_equal(changed$horizon, c(4, 8))
   expect_equal(round(1 - changed$original_top_score / changed$top_score, 6), c(0.043520, 0.039935))
 })
+
+test_that("fixed-horizon errors match the common-horizon regressions", {
+  pred <- read_result("prediction.csv")
+  expect_equal(pred$rounds, horizons)
+  for (name in c("Communication", "Diffusion")) {
+    label <- paste(name, "+ exposure")
+    rmse <- cross_section$loo_rmse[cross_section$label == label]
+    expect_equal(pred[[tolower(name)]][pred$rounds == common_t], rmse)
+  }
+})
+
+test_that("additional introductions and transmission rounds cannot reduce reach", {
+  x <- read_result("outreach.csv")
+  expect_equal(nrow(x), 43 * 7 * 5)
+  expect_true(all(x$contacts <= x$informed & x$informed <= x$n))
+  expect_true(all(x$enrolled <= x$informed & x$enrolled >= 0))
+  for (key in c("informed", "enrolled")) {
+    path <- xtabs(x[[key]] ~ village + method + rounds, data = x)
+    expect_true(all(path[, , 2:5] >= path[, , 1:4]))
+    ids <- paste0("random", c(5, 10, 11, 12))
+    expect_true(all(path[, ids[2:4], ] >= path[, ids[1:3], ]))
+  }
+})

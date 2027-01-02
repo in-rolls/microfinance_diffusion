@@ -1,4 +1,15 @@
-# Months, not centrality: exposure time in "The Diffusion of Microfinance"
+# Whom Should a Lender Tell First?
+
+Can a lender reach more households by choosing whom to tell first? The
+[revised note](ms/note.pdf) separates two questions. In the observational
+comparison of 43 villages, neither of the two proposed network scores improves
+leave-one-village-out prediction once time since entry is included separately
+and each score has a common horizon of two through ten rounds. Only the
+regression is refitted. In a separate illustration under the fitted model,
+five households chosen by diffusion centrality reach about as many households
+as eleven selected at random after five rounds. The five households with the
+most direct ties do just as well. The simulation cannot establish the actual
+savings from targeting.
 
 Banerjee, Chandrasekhar, Duflo and Jackson, "The Diffusion of Microfinance,"
 *Science* 341 (2013), [doi:10.1126/science.1236498](https://doi.org/10.1126/science.1236498),
@@ -28,6 +39,7 @@ in `tabs/macros.tex`. The related work section reports figures from the cited st
 | `scripts/00_config.R` | Paths, data checksum, horizons, seeds, figure sizes |
 | `scripts/01_prepare_data.R` | Downloads and verifies the package; leaders' centralities |
 | `scripts/02_estimate.R` | Simulation (checkpointed), regressions, panel test, placebo → `data/derived/` |
+| `scripts/02_outreach.R` | Simulated reach and enrollment by initial contacts and deadline → `data/derived/outreach.csv` |
 | `scripts/03_figures.R` | `figs/exposure`, `figs/panel` (PDF and PNG) |
 | `scripts/04_tables.R` | `tabs/*.tex` and `tabs/macros.tex` |
 | `tests/testthat/` | Table 3 reproduction, series against the authors', alignment, macros |

@@ -208,7 +208,35 @@ stopifnot(all(rankings$n_top == 1), identical(switches$t_scale, c(0.75, 1.25)))
 shortfall <- 1 - switches$original_top_score / switches$top_score
 
 last_diffusion <- dplyr::filter(full_panel, t == max(periods), measure == "diffusion")
+pred <- read_result("prediction.csv")
+baseline <- exposure_only$loo_rmse
+stopifnot(identical(as.integer(pred$rounds), as.integer(horizons)))
+outreach <- read_result("outreach.csv")
+methods <- c("random5", "leaders", "diffusion", "degree", "random10", "random11", "random12")
+reach <- outreach |>
+  dplyr::filter(rounds %in% c(3, 5)) |>
+  dplyr::summarise(
+    informed = mean(informed), enrolled = mean(enrolled), .by = c(method, contacts, rounds)
+  ) |>
+  tidyr::pivot_wider(names_from = rounds, values_from = c(informed, enrolled)) |>
+  dplyr::arrange(match(method, methods))
+stopifnot(identical(reach$method, methods))
+target <- reach$informed_5[reach$method == "diffusion"]
+match_n <- min(reach$contacts[startsWith(reach$method, "random") & reach$informed_5 >= target])
+saved <- match_n - reach$contacts[reach$method == "diffusion"]
+reach$method <- c("Random", "Random leaders", "Diffusion centrality", "Most contacts", rep("Random", 3))
+write_kable(
+  dplyr::mutate(reach, dplyr::across(c(informed_3, informed_5, enrolled_3, enrolled_5), ~ num(.x, 1))),
+  file.path(table_dir, "outreach.tex"), "llrrrr",
+  c("Selection", "Invited", "Round 3", "Round 5", "Round 3", "Round 5"),
+  header_above = c(" " = 2, "Informed" = 2, "Enrolled" = 2)
+)
 values <- c(
+  horizonsImproved = sum(pred$communication < baseline | pred$diffusion < baseline),
+  ccFixedError = num(100 * pred$communication[pred$rounds == common_t], 2),
+  dcFixedError = num(100 * pred$diffusion[pred$rounds == common_t], 2),
+  randomMatch = match_n, contactsSaved = saved, costThreshold = round(1576 / saved),
+  nominationCost = num(1463 / 130, 2),
   panelGap = num(q[["mean_absolute_gap_pp"]], 2),
   fullDiffP = num(last_diffusion$p_hc1), fullDiffHcThree = num(last_diffusion$p_hc3),
   nVillages = 43,
