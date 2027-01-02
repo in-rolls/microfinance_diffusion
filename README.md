@@ -1,32 +1,90 @@
 # Whom Should a Lender Tell First?
 
-The [note](ms/note.pdf) asks two questions about spreading news of a loan.
+Suppose you want to spread the word about a new loan but can visit only five
+households in each village. One sensible answer is to visit the five best-connected
+households. But how do you tell who they are?
 
-**What do the new scores add?** Across 43 villages, neither score improves
-prediction of enrollment once I account for time since entry separately and
-give news the same number of rounds to travel everywhere (two through ten).
-I leave out one village at a time and refit only the regression. Within
-villages, I simulate whom to tell using the authors' model. After five rounds,
-the five households with the highest diffusion scores reach 137 households
-on average. The five with the most direct contacts reach 140.
+In [*The Diffusion of Microfinance*](https://doi.org/10.1126/science.1236498)
+(*Science*, 2013), Banerjee, Chandrasekhar, Duflo and Jackson studied 43
+villages in Karnataka, India. **The study was observational.** The lender
+chose which local leaders to invite. The authors asked whether more of the
+other households enrolled in villages where the leaders were better connected.
 
-**What is a map of social ties worth?** In the same simulation, five random
-introductions reach 102 households and eleven reach 140. Saving six visits
-would cover a $1,576 full network survey for a single campaign only if each
-visit cost about $263 or more. The survey budget comes from a separate study.
-The savings are simulated.
+They found that two new measures of connectedness predicted enrollment better
+than six standard measures. [My note](ms/note.pdf) asks how much of that
+advantage comes from knowing **when the lender arrived**.
 
-Banerjee, Chandrasekhar, Duflo and Jackson, "The Diffusion of Microfinance,"
-*Science* 341 (2013), [doi:10.1126/science.1236498](https://doi.org/10.1126/science.1236498),
-find that two new network measures, communication and diffusion centrality,
-predict village microfinance take-up better than standard centrality measures.
-Both new measures are computed over each village's own months of exposure to
-the lender; the standard ones are not. Comparing villages in the same
-reported period gives little evidence that the new measures predict take-up.
-The panel rate differs from the cross-sectional non-leader rate, and the
-last period can be partial. The appendix repeats the comparison with
-villages observed for the full period. Standard measures given the same
-information about time predict about as well in the cross-section.
+## What does time have to do with connectedness?
+
+Imagine telling just one person, say a teacher, about the loan.
+
+- **Communication centrality** asks what share of the other households would
+  join, on average, as word spreads in the authors' model.
+- **Diffusion centrality** counts how many times the news would reach someone
+  on average. A shopkeeper who hears it from three friends counts three times.
+
+By the time the researchers measured enrollment, the lender had been in some
+villages for just two months and in others for nearly three years. The authors
+quite reasonably allow more rounds for news to spread where the lender arrived
+earlier. So the same teacher with the same friends can earn a higher score
+simply because the lender arrived earlier. None of the six standard measures
+gets that information.
+
+The number of rounds alone explains 82% of the variation across villages in
+leaders' average communication centrality and 85% in their average diffusion
+centrality, with rounds and scores measured on a log scale. Villagers also
+had more time to enroll where the lender arrived earlier.
+
+## If I know who knows whom, what do the new measures buy me?
+
+**Predicting enrollment across villages.** I leave out one village at a time
+and predict its enrollment rate using time since the lender arrived and five
+village characteristics. I then give news six rounds to travel everywhere
+and add each measure separately. Smaller errors mean better predictions.
+
+| What I use to predict enrollment | Root mean squared error (percentage points) |
+|---|---:|
+| Time and village characteristics | 7.94 |
+| Same, plus communication centrality | 8.16 |
+| Same, plus diffusion centrality | 8.03 |
+
+Neither measure improves the prediction at any common number of rounds from
+two through ten. Standard measures do about as well once they get the same
+information about time. I refit the regression each time, keeping the authors'
+simulation parameters estimated from all 43 villages.
+
+There is still something to the original intuition. Where leaders were better
+connected relative to others in their own village, enrollment tended to be
+higher. A rise of one standard deviation in leaders' diffusion centrality
+relative to the village average corresponded to 2.2 percentage points more
+enrollment, against an average of 18.5%. The evidence weakens when I leave
+out certain villages.
+
+**Choosing five households within a village.** A score could still help pick
+messengers even if it adds little to predictions across villages. The lender
+didn't run that experiment. I simulated it using the authors' estimated model.
+
+| Whom I tell first | Average households reached after five rounds |
+|---|---:|
+| Five with the highest diffusion centrality | 137 |
+| Five with the most direct contacts | 140 |
+| Five chosen at random | 102 |
+| Ten chosen at random | 136 |
+| Eleven chosen at random | 140 |
+
+Reach includes the households I tell first. It counts each household once,
+whether or not it enrolls.
+
+## If I don't know who knows whom, what is it worth finding out?
+
+Eleven random visits reach about as many households as five visits to the
+households with the most direct contacts. So a map of social ties
+could save six visits per village. In [another study](https://web.stanford.edu/~arungc/BCMP.pdf#page=21),
+J-PAL South Asia budgeted $1,576 per village for a full network survey.
+For a one-time campaign, each visit would have to cost about **$263**
+(1,576 divided by six) for those savings to pay for the survey.
+
+## Reproducing the note
 
 The write-up is [ms/note.tex](ms/note.tex). Every table in `tabs/` is written by
 `scripts/04_tables.R` with kableExtra, and estimates in the text come from macros
