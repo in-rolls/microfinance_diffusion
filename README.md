@@ -1,15 +1,20 @@
 # Whom Should a Lender Tell First?
 
-Can a lender reach more households by choosing whom to tell first? The
-[revised note](ms/note.pdf) separates two questions. In the observational
-comparison of 43 villages, neither of the two proposed network scores improves
-leave-one-village-out prediction once time since entry is included separately
-and each score has a common horizon of two through ten rounds. Only the
-regression is refitted. In a separate illustration under the fitted model,
-five households chosen by diffusion centrality reach about as many households
-as eleven selected at random after five rounds. The five households with the
-most direct ties do just as well. The simulation cannot establish the actual
-savings from targeting.
+The [note](ms/note.pdf) asks two questions about spreading news of a loan.
+
+**What do the new scores add?** Across 43 villages, neither score improves
+prediction of enrollment once I account for time since entry separately and
+give news the same number of rounds to travel everywhere (two through ten).
+I leave out one village at a time and refit only the regression. Within
+villages, I simulate whom to tell using the authors' model. After five rounds,
+the five households with the highest diffusion scores reach 137 households
+on average. The five with the most direct contacts reach 140.
+
+**What is a map of social ties worth?** In the same simulation, five random
+introductions reach 102 households and eleven reach 140. Saving six visits
+would cover a $1,576 full network survey for a single campaign only if each
+visit cost about $263 or more. The survey budget comes from a separate study.
+The savings are simulated.
 
 Banerjee, Chandrasekhar, Duflo and Jackson, "The Diffusion of Microfinance,"
 *Science* 341 (2013), [doi:10.1126/science.1236498](https://doi.org/10.1126/science.1236498),
